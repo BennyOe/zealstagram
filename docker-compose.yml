@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    container_name: zealstagram
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.example
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    volumes:
+      - ./uploads:/app/uploads
+      - ./zeal.db:/app/zeal.db
+    restart: unless-stopped
