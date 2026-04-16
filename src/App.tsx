@@ -191,6 +191,7 @@ export default function App() {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     const endpoint = isLogin ? "/api/auth/login" : "/api/auth/register";
     const body = isLogin ? { email, password } : { email, password, name };
 
@@ -208,10 +209,10 @@ export default function App() {
         localStorage.setItem("zeal_user", JSON.stringify(data.user));
         setScreen("feed");
       } else {
-        setError(data.error);
+        setError(isLogin && data.error === "Invalid credentials" ? "E-Mail oder Passwort ist falsch." : data.error);
       }
     } catch (err) {
-      setError("Auth failed");
+      setError("Login fehlgeschlagen.");
     }
   };
 
@@ -435,7 +436,7 @@ export default function App() {
     }
   };
 
-  const handleRate = async (postId: number, score: number) => {
+  const handleRate = async (postId: number) => {
     try {
       const res = await fetch(`/api/posts/${postId}/rate`, {
         method: "POST",
@@ -443,9 +444,17 @@ export default function App() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ score })
+        body: JSON.stringify({})
       });
       if (res.ok) {
+        patchPostLocally(postId, (post) => {
+          const wasLiked = Boolean(post.is_liked);
+          return {
+            ...post,
+            is_liked: wasLiked ? 0 : 1,
+            like_count: Math.max(0, (post.like_count || 0) + (wasLiked ? -1 : 1)),
+          };
+        });
         fetchPosts({ silent: true });
       }
     } catch (err) {
@@ -483,6 +492,32 @@ export default function App() {
       });
 
       if (res.ok) {
+        fetchComments(selectedPost.id);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleUpdateComment = async (commentId: number, content: string) => {
+    if (!selectedPost) return;
+
+    try {
+      const res = await fetch(`/api/comments/${commentId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ content })
+      });
+
+      if (res.ok) {
+        setComments((currentComments) =>
+          currentComments.map((comment) => (
+            comment.id === commentId ? { ...comment, content } : comment
+          ))
+        );
         fetchComments(selectedPost.id);
       }
     } catch (err) {
@@ -556,6 +591,8 @@ export default function App() {
         password={password}
         setPassword={setPassword}
         handleAuth={handleAuth}
+        error={error}
+        setError={setError}
       />
     );
   }
@@ -682,6 +719,7 @@ export default function App() {
             handleDeletePost={handleDeletePost}
             comments={comments}
             handleDeleteComment={handleDeleteComment}
+            handleUpdateComment={handleUpdateComment}
             selectedPostTags={selectedPostTags}
             removeTag={removeTag}
             addTag={addTag}

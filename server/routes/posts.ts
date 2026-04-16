@@ -77,9 +77,8 @@ export function registerPostRoutes(app: express.Express, events: EventBus) {
   app.get("/api/posts", authenticate, (req: any, res) => {
     const posts = db.prepare(`
       SELECT posts.*, users.name as author_name, users.avatar_url as author_avatar_url,
-      (SELECT AVG(score) FROM ratings WHERE post_id = posts.id) as avg_rating,
-      (SELECT COUNT(*) FROM ratings WHERE post_id = posts.id) as rating_count,
-      (SELECT score FROM ratings WHERE post_id = posts.id AND user_id = ?) as user_rating
+      (SELECT COUNT(*) FROM ratings WHERE post_id = posts.id) as like_count,
+      EXISTS(SELECT 1 FROM ratings WHERE post_id = posts.id AND user_id = ?) as is_liked
       FROM posts
       JOIN users ON posts.user_id = users.id
       WHERE posts.is_private = 0
@@ -92,12 +91,18 @@ export function registerPostRoutes(app: express.Express, events: EventBus) {
 
   app.post("/api/posts/:id/rate", authenticate, (req: any, res) => {
     try {
-      db.prepare("INSERT OR REPLACE INTO ratings (post_id, user_id, score) VALUES (?, ?, ?)")
-        .run(req.params.id, req.user.id, req.body.score);
+      const existingRating: any = db.prepare("SELECT id FROM ratings WHERE post_id = ? AND user_id = ?").get(req.params.id, req.user.id);
+
+      if (existingRating) {
+        db.prepare("DELETE FROM ratings WHERE post_id = ? AND user_id = ?").run(req.params.id, req.user.id);
+      } else {
+        db.prepare("INSERT INTO ratings (post_id, user_id, score) VALUES (?, ?, 1)").run(req.params.id, req.user.id);
+      }
+
       events.broadcastPostsUpdated();
-      res.json({ success: true });
+      res.json({ success: true, liked: !existingRating });
     } catch (_error) {
-      res.status(400).json({ error: "Failed to rate" });
+      res.status(400).json({ error: "Failed to update like" });
     }
   });
 
@@ -122,6 +127,27 @@ export function registerPostRoutes(app: express.Express, events: EventBus) {
     db.prepare("DELETE FROM comments WHERE id = ?").run(req.params.id);
     events.broadcastCommentsUpdated(comment.post_id);
     res.json({ success: true });
+  });
+
+  app.patch("/api/comments/:id", authenticate, (req: any, res) => {
+    const comment: any = db.prepare("SELECT * FROM comments WHERE id = ?").get(req.params.id);
+    const nextContent = (req.body.content || "").trim();
+
+    if (!comment) {
+      return res.status(404).json({ error: "Comment not found" });
+    }
+
+    if (comment.user_id !== req.user.id) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+
+    if (!nextContent) {
+      return res.status(400).json({ error: "Content is required" });
+    }
+
+    db.prepare("UPDATE comments SET content = ? WHERE id = ?").run(nextContent, req.params.id);
+    events.broadcastCommentsUpdated(comment.post_id);
+    res.json({ success: true, content: nextContent });
   });
 
   app.get("/api/posts/:id/comments", authenticate, (req, res) => {

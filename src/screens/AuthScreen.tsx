@@ -10,6 +10,8 @@ export function AuthScreen({
   password,
   setPassword,
   handleAuth,
+  error,
+  setError,
 }: any) {
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
@@ -25,6 +27,11 @@ export function AuthScreen({
         </div>
 
         <form onSubmit={handleAuth} className="space-y-6">
+          {error && (
+            <div className="rounded-xl border border-secondary/30 bg-secondary/15 px-4 py-3 text-xs font-bold text-secondary">
+              {error}
+            </div>
+          )}
           {!isLogin && (
             <div className="space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold ml-4">Full Name</label>
@@ -68,7 +75,10 @@ export function AuthScreen({
 
         <div className="mt-8 text-center">
           <button
-            onClick={() => setIsLogin(!isLogin)}
+            onClick={() => {
+              setError(null);
+              setIsLogin(!isLogin);
+            }}
             className="text-white/40 hover:text-accent text-xs transition-colors"
           >
             {isLogin ? "Don't have an account? Join ZEALstagram" : "Already a member? Sign in"}

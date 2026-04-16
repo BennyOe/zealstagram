@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Heart } from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "../lib/utils";
 import { PostAuthorAvatar } from "./avatars";
@@ -55,12 +55,12 @@ export function PostCard({
         </div>
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-sm font-semibold truncate pr-4">{post.caption || "Untitled Moment"}</h3>
-          <div className="flex items-center gap-1 text-amber-400 text-[10px]">
-            <Star size={12} fill="currentColor" />
-            <span className="font-mono">{post.avg_rating?.toFixed(1) || "0.0"}</span>
+          <div className="flex items-center gap-1 text-secondary text-[10px]">
+            <Heart size={12} fill="currentColor" />
+            <span className="font-mono">{post.like_count || 0}</span>
           </div>
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex min-h-[1.25rem] gap-2 flex-wrap content-start">
           {displayTags.map((tag, i) => (
             <span key={i} className="text-[10px] text-accent font-medium">#{tag}</span>
           ))}

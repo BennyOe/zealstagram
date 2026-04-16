@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { cn } from "../lib/utils";
 import { PostCard } from "../components/PostCard";
@@ -14,6 +15,21 @@ export function FeedScreen({
   selectedPost: Post | null;
   toggleSelectedPost: (post: Post) => void;
 }) {
+  const postRefs = useRef<Record<number, HTMLDivElement | null>>({});
+
+  useEffect(() => {
+    if (!selectedPost) return;
+
+    const selectedElement = postRefs.current[selectedPost.id];
+    if (!selectedElement) return;
+
+    selectedElement.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+      inline: "nearest",
+    });
+  }, [selectedPost]);
+
   return (
     <motion.div key="feed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="grid grid-cols-1 gap-4 pb-10 md:grid-cols-2 md:gap-6">
@@ -25,6 +41,9 @@ export function FeedScreen({
           filteredPosts.map((post) => (
             <div
               key={post.id}
+              ref={(element) => {
+                postRefs.current[post.id] = element;
+              }}
               className={cn(
                 "transition-all duration-500 ease-in-out",
                 selectedPost?.id === post.id ? "col-span-1 md:col-span-2" : "col-span-1"

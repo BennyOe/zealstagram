@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { Heart } from "lucide-react";
 import { cn } from "../lib/utils";
 import { PostAuthorAvatar } from "../components/avatars";
 import type { Post } from "../types/models";
@@ -27,9 +28,15 @@ export function ExploreScreen({
           >
             <img src={post.image_path} className="w-full h-full object-cover transition-transform group-hover:scale-110" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-2 md:p-3">
-              <div className="flex items-center gap-2">
-                <PostAuthorAvatar post={post} className="w-6 h-6" iconSize={12} />
-                <p className="text-[11px] font-bold text-white truncate">{post.author_name}</p>
+              <div className="flex items-end justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <PostAuthorAvatar post={post} className="w-6 h-6" iconSize={12} />
+                  <p className="truncate text-[11px] font-bold text-white">{post.author_name}</p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1 text-[10px] font-bold text-secondary">
+                  <Heart size={11} fill="currentColor" />
+                  <span>{post.like_count || 0}</span>
+                </div>
               </div>
             </div>
           </div>

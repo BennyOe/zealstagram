@@ -82,6 +82,7 @@ export function registerUserRoutes(app: express.Express, events: EventBus) {
         db.prepare("DELETE FROM posts WHERE user_id = ?").run(userId);
         db.prepare("DELETE FROM users WHERE id = ?").run(userId);
       })();
+      events.broadcastPostsUpdated();
       res.json({ success: true });
     } catch (err) {
       console.error("Delete account error:", err);

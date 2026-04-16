@@ -1,4 +1,5 @@
-import { Plus, Share2, Shield, Star, Trash2, User, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Heart, Pencil, Plus, Share2, Shield, Trash2, User, X } from "lucide-react";
 import { cn } from "../lib/utils";
 import { PostAuthorAvatar } from "./avatars";
 import type { Comment, Post, UserData } from "../types/models";
@@ -15,6 +16,7 @@ export function PostDetailsSidebar({
   handleDeletePost,
   comments,
   handleDeleteComment,
+  handleUpdateComment,
   selectedPostTags,
   removeTag,
   addTag,
@@ -32,6 +34,52 @@ export function PostDetailsSidebar({
   setSelectedPost,
 }: any) {
   if (!selectedPost) return null;
+
+  const formatCommentTimestamp = (value: string) =>
+    new Date(value).toLocaleString([], {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
+  const [editingCommentText, setEditingCommentText] = useState("");
+  const editCommentInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setEditingCommentId(null);
+    setEditingCommentText("");
+  }, [selectedPost?.id]);
+
+  useEffect(() => {
+    if (editingCommentId !== null) {
+      editCommentInputRef.current?.focus();
+      editCommentInputRef.current?.select();
+    }
+  }, [editingCommentId]);
+
+  const startEditingComment = (comment: Comment) => {
+    setEditingCommentId(comment.id);
+    setEditingCommentText(comment.content);
+  };
+
+  const stopEditingComment = () => {
+    setEditingCommentId(null);
+    setEditingCommentText("");
+  };
+
+  const saveEditedComment = async () => {
+    if (editingCommentId === null) return;
+
+    const trimmedContent = editingCommentText.trim();
+    if (!trimmedContent) {
+      stopEditingComment();
+      return;
+    }
+
+    await handleUpdateComment(editingCommentId, trimmedContent);
+    stopEditingComment();
+  };
 
   return (
     <div className="fixed inset-0 z-40 md:static" onClick={(e) => e.stopPropagation()}>
@@ -75,26 +123,24 @@ export function PostDetailsSidebar({
 
           <div className="space-y-2">
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-white/40 font-bold mb-2">Your Rating</p>
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button key={star} onClick={() => handleRate(selectedPost.id, star)} className="transition-transform hover:scale-125">
-                    <Star
-                      size={16}
-                      className={cn("transition-colors", star <= (selectedPost.user_rating || 0) ? "fill-amber-400 text-amber-400" : "text-white/20")}
-                    />
-                  </button>
-                ))}
-                <span className="text-[10px] text-white/40 ml-2 font-bold">
-                  {selectedPost.user_rating ? `${selectedPost.user_rating}/5` : "Not rated"}
+              <p className="text-[10px] uppercase tracking-widest text-white/40 font-bold mb-2">Your Like</p>
+              <div className="flex items-center gap-2">
+                <button onClick={() => handleRate(selectedPost.id)} className="transition-transform hover:scale-110">
+                  <Heart
+                    size={18}
+                    className={cn("transition-colors", selectedPost.is_liked ? "fill-secondary text-secondary" : "text-white/20")}
+                  />
+                </button>
+                <span className="text-[10px] text-white/40 font-bold">
+                  {selectedPost.is_liked ? "Liked" : "Not liked"}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2 text-[10px] text-white/50 font-bold">
-              <span>Average {selectedPost.avg_rating?.toFixed(1) || "0.0"}/5</span>
+              <span>{selectedPost.like_count || 0} hearts</span>
               <span className="text-white/25">•</span>
-              <span>{selectedPost.rating_count || 0} votes</span>
+              <span>{selectedPost.is_liked ? "you like this" : "tap to like"}</span>
             </div>
           </div>
 
@@ -153,16 +199,57 @@ export function PostDetailsSidebar({
                       <User size={10} className="text-white/40" />
                     )}
                   </div>
-                  <div className="bg-white/5 rounded-xl p-2 flex-1">
+                  <div className="group bg-white/5 rounded-xl p-2 flex-1">
                     <div className="flex items-center justify-between gap-2 mb-0.5">
-                      <p className="text-[10px] font-bold">{c.author_name}</p>
-                      {c.user_id === user?.id && (
-                        <button onClick={() => handleDeleteComment(c.id)} className="text-[9px] uppercase tracking-widest text-white/30 hover:text-secondary transition-colors">
-                          Delete
-                        </button>
-                      )}
+                      <p className="min-w-0 text-[10px] font-bold">{c.author_name}</p>
+                      <div className="flex items-center gap-1.5">
+                        {c.user_id === user?.id && (
+                          <button
+                            onClick={() => handleDeleteComment(c.id)}
+                            className="text-secondary/80 opacity-100 transition-all hover:text-secondary md:opacity-0 md:group-hover:opacity-100"
+                            aria-label="Delete comment"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-[10px] text-white/60">{c.content}</p>
+                    {editingCommentId === c.id ? (
+                      <input
+                        ref={editCommentInputRef}
+                        type="text"
+                        value={editingCommentText}
+                        onChange={(e) => setEditingCommentText(e.target.value)}
+                        onBlur={() => void saveEditedComment()}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") void saveEditedComment();
+                          if (e.key === "Escape") stopEditingComment();
+                        }}
+                        className="w-full bg-transparent border-b border-accent/40 text-[10px] text-white/80 focus:outline-none focus:border-accent py-0.5"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => c.user_id === user?.id && startEditingComment(c)}
+                        className={cn(
+                          "group flex w-full items-start text-left",
+                          c.user_id === user?.id ? "cursor-text" : "cursor-default"
+                        )}
+                        disabled={c.user_id !== user?.id}
+                      >
+                        <span className="inline-flex items-center gap-1 text-[10px] text-white/60">
+                          <span>{c.content}</span>
+                          {c.user_id === user?.id && (
+                            <Pencil size={10} className="shrink-0 text-white/20 opacity-0 transition-opacity group-hover:opacity-100" />
+                          )}
+                        </span>
+                      </button>
+                    )}
+                    <div className="mt-1 flex justify-end">
+                      <p className="text-[9px] text-white/30 whitespace-nowrap">
+                        {formatCommentTimestamp(c.created_at)}
+                      </p>
+                    </div>
                   </div>
                 </div>
               ))}

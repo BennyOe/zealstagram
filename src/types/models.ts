@@ -17,9 +17,8 @@ export interface Post {
   is_private: number;
   exif_data: string;
   tags: string;
-  avg_rating: number | null;
-  rating_count: number;
-  user_rating?: number | null;
+  like_count: number;
+  is_liked?: number | boolean;
   created_at: string;
 }
 
