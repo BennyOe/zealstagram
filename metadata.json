@@ -1,0 +1,6 @@
+{
+  "name": "ZEAL",
+  "description": "High-end social image sharing platform with editorial precision design.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["image-sharing", "exif-extraction", "user-auth"]
+}
