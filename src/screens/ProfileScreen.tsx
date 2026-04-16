@@ -25,10 +25,10 @@ export function ProfileScreen({
   const myPosts = posts.filter((p: Post) => p.user_id === user?.id);
 
   return (
-    <motion.div key="profile" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-12 pb-20" onClick={(e) => e.stopPropagation()}>
-      <div className="flex items-center gap-8">
+    <motion.div key="profile" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-10 pb-24 md:space-y-12 md:pb-20" onClick={(e) => e.stopPropagation()}>
+      <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:gap-8">
         <div onClick={() => profileAvatarInputRef.current?.click()} className="relative group text-left cursor-pointer">
-          <UserAvatar user={{ ...user, avatar_url: profileAvatarPreview } as UserData} className="w-32 h-32 border-4 border-accent shadow-2xl bg-slate-900" iconSize={64} />
+          <UserAvatar user={{ ...user, avatar_url: profileAvatarPreview } as UserData} className="w-24 h-24 border-4 border-accent shadow-2xl bg-slate-900 md:w-32 md:h-32" iconSize={48} />
           <input ref={profileAvatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleProfileAvatarChange} />
           {!profileAvatarPreview && (
             <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 group-hover:bg-black/45 transition-colors">
@@ -47,7 +47,7 @@ export function ProfileScreen({
             </button>
           )}
         </div>
-        <div>
+        <div className="w-full">
           {isEditingProfileName ? (
             <input
               ref={profileNameInputRef}
@@ -62,10 +62,10 @@ export function ProfileScreen({
                   setIsEditingProfileName(false);
                 }
               }}
-              className="text-4xl font-black mb-2 bg-transparent border-b border-accent/40 focus:outline-none focus:border-accent min-w-[260px]"
+              className="mb-2 w-full min-w-0 bg-transparent border-b border-accent/40 text-3xl font-black focus:outline-none focus:border-accent md:min-w-[260px] md:text-4xl"
             />
           ) : (
-            <button onClick={() => setIsEditingProfileName(true)} className="relative text-4xl font-black mb-2 pr-8 text-left hover:text-accent transition-colors">
+            <button onClick={() => setIsEditingProfileName(true)} className="relative mb-2 pr-8 text-left text-3xl font-black transition-colors hover:text-accent md:text-4xl">
               {user?.name}
               <Pencil size={14} className="absolute right-0 bottom-1 text-white/35" />
             </button>
@@ -83,7 +83,7 @@ export function ProfileScreen({
 
       <div className="space-y-4">
         <h3 className="text-[10px] uppercase tracking-widest text-white/40 font-bold">My Moments</h3>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
           {myPosts.map((post: Post) => (
             <div
               key={post.id}
@@ -105,7 +105,7 @@ export function ProfileScreen({
         <h3 className="text-[10px] uppercase tracking-widest text-white/40 font-bold">Account Settings</h3>
 
         <div className="frosted-panel space-y-8">
-          <div className="flex items-start gap-4">
+          <div className="flex flex-col items-start gap-4 md:flex-row">
             <div className="p-3 bg-accent/10 rounded-xl">
               <Download size={24} className="text-accent" />
             </div>
@@ -118,7 +118,7 @@ export function ProfileScreen({
 
           <div className="h-px bg-white/10" />
 
-          <div className="flex items-start gap-4">
+          <div className="flex flex-col items-start gap-4 md:flex-row">
             <div className="p-3 bg-secondary/10 rounded-xl">
               <Trash2 size={24} className="text-secondary" />
             </div>
@@ -131,7 +131,7 @@ export function ProfileScreen({
                   Delete Everything
                 </button>
               ) : (
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                   <button onClick={handleDeleteAccount} className="px-6 py-2 bg-secondary text-white rounded-xl text-xs font-bold hover:bg-secondary/80 transition-all">
                     Confirm Delete
                   </button>
@@ -144,7 +144,7 @@ export function ProfileScreen({
           </div>
         </div>
 
-        <div className="p-8 bg-white/5 rounded-[2rem] border border-white/10">
+        <div className="rounded-[2rem] border border-white/10 bg-white/5 p-5 md:p-8">
           <h4 className="text-[10px] uppercase tracking-widest text-white/40 font-bold mb-4">GDPR Compliance</h4>
           <p className="text-xs text-white/40 leading-relaxed">
             ZEAL is committed to protecting your privacy. We process your data based on your consent and for the performance of our services. You have the right to access, rectify, and erase your personal data at any time.

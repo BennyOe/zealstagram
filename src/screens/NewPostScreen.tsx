@@ -25,7 +25,7 @@ export function NewPostScreen({
       className="frosted-panel"
       onClick={(e) => e.stopPropagation()}
     >
-      <h2 className="text-2xl font-black mb-8">New Moment</h2>
+      <h2 className="mb-6 text-2xl font-black md:mb-8">New Moment</h2>
 
       <div className="space-y-6">
         <div
@@ -33,7 +33,7 @@ export function NewPostScreen({
           className="aspect-video rounded-2xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center cursor-pointer hover:border-accent/50 transition-all group overflow-hidden relative"
         >
           {previewUrls.length > 0 ? (
-            <div className="grid grid-cols-2 w-full h-full gap-1 p-1">
+            <div className="grid h-full w-full grid-cols-2 gap-1 p-1">
               {previewUrls.slice(0, 4).map((url: string, i: number) => (
                 <img key={i} src={url} className="w-full h-full object-cover rounded-lg" />
               ))}
@@ -103,8 +103,8 @@ export function NewPostScreen({
           />
         </div>
 
-        <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
+          <div className="flex min-w-0 items-center gap-3">
             <Shield size={18} className={isPrivate ? "text-accent" : "text-white/40"} />
             <div>
               <p className="text-xs font-bold">Private Moment</p>

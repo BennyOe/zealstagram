@@ -34,8 +34,11 @@ export function PostDetailsSidebar({
   if (!selectedPost) return null;
 
   return (
-    <div className="frosted-panel flex flex-col w-[350px] overflow-hidden" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-40 md:static" onClick={(e) => e.stopPropagation()}>
+      <button className="absolute inset-0 bg-black/65 md:hidden" onClick={() => setSelectedPost(null)} aria-label="Close details" />
+      <div className="frosted-panel absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col overflow-hidden rounded-b-none rounded-t-[2rem] p-4 md:relative md:max-h-none md:w-[350px] md:rounded-[2rem] md:p-8">
       <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-white/15 md:hidden" />
         <div className="mb-6 flex-shrink-0">
           <div className="flex items-center justify-between mb-4">
             <p className="text-[10px] uppercase tracking-widest text-white/40 font-bold">Selected Image Info</p>
@@ -136,7 +139,7 @@ export function PostDetailsSidebar({
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-8">
+        <div className="flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-8 md:pr-2">
           <div className="space-y-4">
             <p className="text-[10px] uppercase tracking-widest text-white/40 font-bold">Comments</p>
             <div className="space-y-3">
@@ -285,6 +288,7 @@ export function PostDetailsSidebar({
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

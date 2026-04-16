@@ -160,6 +160,11 @@ export default function App() {
     }
   };
 
+  const patchPostLocally = (postId: number, updater: (post: Post) => Post) => {
+    setPosts((currentPosts) => currentPosts.map((post) => (post.id === postId ? updater(post) : post)));
+    setSelectedPost((current) => (current?.id === postId ? updater(current) : current));
+  };
+
   const fetchComments = async (postId: number) => {
     try {
       const res = await fetch(`/api/posts/${postId}/comments`, {
@@ -348,7 +353,7 @@ export default function App() {
       setProfileAvatarPreview(data.user.avatar_url || null);
       setProfileName(data.user.name || "");
       setIsEditingProfileName(false);
-      fetchPosts();
+      fetchPosts({ silent: true });
     } catch (err) {
       setError("Failed to update profile");
     } finally {
@@ -382,14 +387,12 @@ export default function App() {
         body: JSON.stringify(updates)
       });
       if (res.ok) {
-        fetchPosts();
-        if (selectedPost && selectedPost.id === postId) {
-          const updatedPost = { ...selectedPost, ...updates };
-          if (typeof updates.is_private === "boolean") {
-            (updatedPost as any).is_private = updates.is_private ? 1 : 0;
-          }
-          setSelectedPost(updatedPost as Post);
-        }
+        patchPostLocally(postId, (post) => ({
+          ...post,
+          ...updates,
+          is_private: typeof updates.is_private === "boolean" ? (updates.is_private ? 1 : 0) : post.is_private,
+        }));
+        fetchPosts({ silent: true });
       }
     } catch (err) {
       console.error(err);
@@ -443,12 +446,7 @@ export default function App() {
         body: JSON.stringify({ score })
       });
       if (res.ok) {
-        const updatedPosts = await (await fetch("/api/posts", {
-          headers: { Authorization: `Bearer ${token}` }
-        })).json();
-        setPosts(updatedPosts);
-        const updatedSelected = updatedPosts.find((p: Post) => p.id === postId);
-        if (updatedSelected) setSelectedPost(updatedSelected);
+        fetchPosts({ silent: true });
       }
     } catch (err) {
       console.error(err);
@@ -563,22 +561,22 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex min-h-screen overflow-x-hidden md:h-screen">
       <AppSidebar screen={screen} setScreen={setScreen} handleLogout={handleLogout} />
 
       <main
         className={cn(
-          "flex-1 p-10 overflow-hidden grid gap-8 relative",
-          ((screen === "feed" || screen === "explore" || screen === "profile") && selectedPost) ? "grid-cols-[1fr_350px]" : "grid-cols-1"
+          "relative grid flex-1 gap-4 overflow-hidden p-4 pb-24 md:gap-8 md:p-10 md:pb-10",
+          ((screen === "feed" || screen === "explore" || screen === "profile") && selectedPost) ? "grid-cols-1 md:grid-cols-[minmax(0,1fr)_350px]" : "grid-cols-1"
         )}
         onClick={() => setSelectedPost(null)}
       >
-        <div className="flex flex-col gap-8 overflow-hidden h-full">
+        <div className="flex h-full min-w-0 flex-col gap-4 overflow-hidden md:gap-8">
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-4 bg-secondary/20 border border-secondary/30 rounded-2xl flex items-center justify-between flex-shrink-0"
+              className="flex flex-shrink-0 items-center justify-between rounded-2xl border border-secondary/30 bg-secondary/20 p-4"
               onClick={(e) => e.stopPropagation()}
             >
               <p className="text-secondary text-xs font-bold">{error}</p>
@@ -589,8 +587,8 @@ export default function App() {
           )}
 
           {(screen === "feed" || screen === "explore") && (
-            <div className="flex items-center justify-between gap-8" onClick={(e) => e.stopPropagation()}>
-              <div className="flex-1 relative group">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6" onClick={(e) => e.stopPropagation()}>
+              <div className="relative flex-1 group">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-accent transition-colors" size={18} />
                 <input
                   type="text"
@@ -600,11 +598,11 @@ export default function App() {
                     if (e.target.value) setSelectedPost(null);
                   }}
                   placeholder="Search moments, tags, or creators..."
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-accent/50 transition-all text-sm"
+                  className="w-full rounded-2xl border border-white/10 bg-white/5 py-3 pl-12 pr-4 text-sm transition-all focus:outline-none focus:border-accent/50 md:py-4"
                 />
               </div>
-              <div className="flex items-center gap-4">
-                <div className="text-right hidden sm:block">
+              <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <div className="block sm:text-right">
                   <p className="text-xs font-bold">{user?.name}</p>
                   <p className="text-[10px] text-white/40">{user?.email}</p>
                 </div>
@@ -613,7 +611,7 @@ export default function App() {
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto pr-4 custom-scrollbar">
+          <div className="flex-1 overflow-y-auto pr-0 custom-scrollbar md:pr-4">
             <AnimatePresence mode="wait">
               {screen === "feed" && (
                 <FeedScreen

@@ -16,9 +16,9 @@ export function FeedScreen({
 }) {
   return (
     <motion.div key="feed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="grid grid-cols-2 gap-6 pb-10">
+      <div className="grid grid-cols-1 gap-4 pb-10 md:grid-cols-2 md:gap-6">
         {loading ? (
-          <div className="col-span-2 flex justify-center py-20">
+          <div className="col-span-1 flex justify-center py-20 md:col-span-2">
             <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
           </div>
         ) : (
@@ -27,7 +27,7 @@ export function FeedScreen({
               key={post.id}
               className={cn(
                 "transition-all duration-500 ease-in-out",
-                selectedPost?.id === post.id ? "col-span-2" : "col-span-1"
+                selectedPost?.id === post.id ? "col-span-1 md:col-span-2" : "col-span-1"
               )}
             >
               <PostCard
@@ -39,7 +39,7 @@ export function FeedScreen({
           ))
         )}
         {filteredPosts.length === 0 && !loading && (
-          <div className="col-span-2 py-20 text-center">
+          <div className="col-span-1 py-20 text-center md:col-span-2">
             <p className="text-white/20 italic">No moments found matching your search.</p>
           </div>
         )}
